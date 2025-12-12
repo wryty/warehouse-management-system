@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+{% block title %}Строки приёмки{% endblock %}
+
+{% block body %}
+<h1>Строки приёмки #{{ receipt.id }}</h1>
+
+<p>
+  <a href="{{ path('app_receipt_show', {id: receipt.id}) }}">← Назад</a>
+</p>
+
+{% if receipt.status != 'DONE' %}
+  <p><a href="{{ path('app_receipt_line_add', {id: receipt.id}) }}">+ Добавить строку</a></p>
+{% endif %}
+
+{% if receipt.lines is empty %}
+  <p>Строк пока нет.</p>
+{% else %}
+<table>
+  <thead>
+    <tr>
+      <th>Товар</th>
+      <th>Локация</th>
+      <th>Кол-во</th>
+      <th>Партия</th>
+      <th>Срок годности</th>
+      <th>Действия</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for line in receipt.lines %}
+    <tr>
+      <td>{{ line.product.sku }} — {{ line.product.name }}</td>
+      <td>{{ line.location.fullCode }}</td>
+      <td>{{ line.qty }}</td>
+      <td>{{ line.lotNumber ?: '—' }}</td>
+      <td>{{ line.expirationDate ? line.expirationDate|date('Y-m-d') : '—' }}</td>
+      <td>
+        {% if receipt.status != 'DONE' %}
+          <a href="{{ path('app_receipt_line_edit', {id: line.id}) }}">редактировать</a>
+
+          <form method="post" action="{{ path('app_receipt_line_delete', {id: line.id}) }}"
+                style="display:inline"
+                onsubmit="return confirm('Удалить строку?');">
+            <input type="hidden" name="_token" value="{{ csrf_token('delete_line' ~ line.id) }}">
+            <button type="submit">удалить</button>
+          </form>
+        {% else %}
+          —
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

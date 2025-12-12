@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+{% block title %}Инвентаризация{% endblock %}
+
+{% block body %}
+<h1>Инвентаризация #{{ inventory.id }}</h1>
+
+<p><b>Склад:</b> {{ inventory.warehouse ? inventory.warehouse.name : '' }}</p>
+<p><b>Статус:</b> {{ inventory.status }}</p>
+<hr>
+
+{% if inventory.lines is empty %}
+  <form method="post" action="{{ path('app_inventory_generate_lines', {id: inventory.id}) }}">
+    <button type="submit">Сформировать строки</button>
+  </form>
+{% else %}
+  <p>
+    <a href="{{ path('app_inventory_count', {id: inventory.id}) }}">Ввод факта (пересчёт)</a>
+  </p>
+{% endif %}
+
+{% if inventory.lines is not empty and inventory.status != 'DONE' %}
+  <form method="post" action="{{ path('app_inventory_apply', {id: inventory.id}) }}"
+        onsubmit="return confirm('Провести инвентаризацию? Будут сделаны корректировки остатков.');">
+    <button type="submit">Провести инвентаризацию</button>
+  </form>
+{% endif %}
+
+
+<p><b>Создана:</b> {{ inventory.createdAt ? inventory.createdAt|date('Y-m-d H:i:s') : '' }}</p>
+
+<hr>
+
+<h2>Строки</h2>
+
+{% if inventory.lines is empty %}
+  <p>Строк пока нет. (Следующий этап — кнопка “Сформировать строки”)</p>
+{% else %}
+  <table>
+    <thead>
+      <tr>
+        <th>Локация</th>
+        <th>Товар</th>
+        <th>Ожидается</th>
+        <th>Факт</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for line in inventory.lines %}
+      <tr>
+        <td>{{ line.location.fullCode }}</td>
+        <td>{{ line.product.sku }} — {{ line.product.name }}</td>
+        <td>{{ line.expectedQty }}</td>
+        <td>{{ line.countedQty is null ? '—' : line.countedQty }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+
+<p>
+  <a href="{{ path('app_inventory_edit', {id: inventory.id}) }}">Редактировать</a> |
+  <a href="{{ path('app_inventory_index') }}">К списку</a>
+</p>
+{% endblock %}

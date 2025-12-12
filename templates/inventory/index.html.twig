@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+{% block title %}Инвентаризации{% endblock %}
+
+{% block body %}
+<h1>Инвентаризации</h1>
+
+<p><a href="{{ path('app_inventory_new') }}">+ Создать инвентаризацию</a></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Склад</th>
+      <th>Статус</th>
+      <th>Создана</th>
+      <th>Действия</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for inv in inventories %}
+    <tr>
+      <td>{{ inv.id }}</td>
+      <td>{{ inv.warehouse ? inv.warehouse.name : '' }}</td>
+      <td>{{ inv.status }}</td>
+      <td>{{ inv.createdAt ? inv.createdAt|date('Y-m-d H:i:s') : '' }}</td>
+      <td>
+        <a href="{{ path('app_inventory_show', {id: inv.id}) }}">просмотр</a>
+        <a href="{{ path('app_inventory_edit', {id: inv.id}) }}">редактировать</a>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5">Пока нет инвентаризаций</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+{% block title %}Проверка кэша по SKU{% endblock %}
+
+{% block body %}
+<h1>Проверка кэша доступных остатков по SKU</h1>
+
+<form method="get">
+  <label>SKU:</label>
+  <input name="sku" value="{{ sku }}" placeholder="например SKU-0001">
+  <button type="submit">Проверить</button>
+</form>
+
+<p>Или выбрать из списка:</p>
+<ul>
+  {% for p in products %}
+    <li><a href="{{ path('app_cache_sku', {sku: p.sku}) }}">{{ p.sku }} — {{ p.name }}</a></li>
+  {% endfor %}
+</ul>
+
+{% if sku %}
+  <hr>
+  <h3>Результат</h3>
+  <p><b>SKU:</b> {{ sku }}</p>
+  <p><b>Кэш (доступно):</b>
+    {% if value is null %}
+      <span style="color:red;">нет в кэше</span>
+      (запусти <code>php bin/console app:night-reconcile</code> и дождись воркера)
+    {% else %}
+      {{ value }}
+    {% endif %}
+  </p>
+{% endif %}
+{% endblock %}

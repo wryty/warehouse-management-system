@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+{% block title %}Picking Order{% endblock %}
+{% block body %}
+<h1>Picking Order #{{ order.id }}</h1>
+
+<p>Status: <b>{{ order.status }}</b></p>
+<p>Created: {{ order.createdAt|date('Y-m-d H:i:s') }}</p>
+<p><a href="{{ path('app_picking_order_route', {id: order.id}) }}">Показать маршрут сборки</a></p>
+
+<h2>Items</h2>
+<table>
+  <thead><tr><th>Product</th><th>Qty</th></tr></thead>
+  <tbody>
+  {% for i in order.items %}
+    <tr>
+      <td>{{ i.product.name }}</td>
+      <td>{{ i.quantity }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h3>Actions</h3>
+
+{% if order.status == 'NEW' %}
+  <form method="post" action="{{ path('app_picking_order_reserve', {id: order.id}) }}">
+    <label>Strategy:</label>
+    <select name="strategy">
+      <option value="FIFO">FIFO</option>
+      <option value="LIFO">LIFO</option>
+    </select>
+    <button type="submit">RESERVE</button>
+  </form>
+{% endif %}
+
+{% if order.status == 'RESERVED' %}
+  <form method="post" action="{{ path('app_picking_order_complete', {id: order.id}) }}">
+    <label>Strategy:</label>
+    <select name="strategy">
+      <option value="FIFO">FIFO</option>
+      <option value="LIFO">LIFO</option>
+    </select>
+    <button type="submit">COMPLETE (SHIP)</button>
+  </form>
+
+  <form method="post" action="{{ path('app_picking_order_cancel', {id: order.id}) }}">
+    <button type="submit">CANCEL (UNRESERVE)</button>
+  </form>
+{% endif %}
+
+{% if order.status == 'NEW' %}
+  <form method="post" action="{{ path('app_picking_order_cancel', {id: order.id}) }}">
+    <button type="submit">CANCEL</button>
+  </form>
+{% endif %}
+
+
+<a href="{{ path('app_picking_order_edit', {id: order.id}) }}">edit</a>
+<a href="{{ path('app_picking_order_index') }}">back</a>
+{% endblock %}

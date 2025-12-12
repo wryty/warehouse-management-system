@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+{% block title %}Picking Orders{% endblock %}
+
+{% block body %}
+<h1>Picking Orders</h1>
+<a href="{{ path('app_picking_order_new') }}">New</a>
+
+<table>
+  <thead>
+    <tr><th>ID</th><th>Status</th><th>Created</th><th>Actions</th></tr>
+  </thead>
+  <tbody>
+  {% for o in orders %}
+    <tr>
+      <td>{{ o.id }}</td>
+      <td>{{ o.status }}</td>
+      <td>{{ o.createdAt|date('Y-m-d H:i:s') }}</td>
+      <td>
+        <a href="{{ path('app_picking_order_show', {id:o.id}) }}">show</a>
+        <a href="{{ path('app_picking_order_edit', {id:o.id}) }}">edit</a>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

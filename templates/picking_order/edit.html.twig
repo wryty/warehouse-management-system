@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+{% block title %}Edit Picking Order{% endblock %}
+{% block body %}
+<h1>Edit Picking Order #{{ order.id }}</h1>
+{{ form_start(form) }}
+{{ form_widget(form) }}
+<button type="submit">Save</button>
+{{ form_end(form) }}
+
+<form method="post" action="{{ path('app_picking_order_delete', {id: order.id}) }}" onsubmit="return confirm('Delete?');">
+  <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ order.id) }}">
+  <button type="submit">Delete</button>
+</form>
+
+<a href="{{ path('app_picking_order_index') }}">back</a>
+{% endblock %}

@@ -1,0 +1,11 @@
+framework:
+  messenger:
+    transports:
+      async:
+        dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+        options:
+          queue_name: async
+
+    routing:
+      'App\Message\ImportStockFromCsvMessage': async
+      'App\Message\NightReconcileMessage': async

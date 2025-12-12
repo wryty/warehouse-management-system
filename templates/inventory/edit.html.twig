@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+{% block title %}Редактирование инвентаризации{% endblock %}
+
+{% block body %}
+<h1>Редактирование инвентаризации #{{ inventory.id }}</h1>
+
+{{ form_start(form) }}
+  {{ form_widget(form) }}
+  <button type="submit">Сохранить</button>
+{{ form_end(form) }}
+
+<form method="post" action="{{ path('app_inventory_delete', {id: inventory.id}) }}" onsubmit="return confirm('Удалить инвентаризацию?');">
+  <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ inventory.id) }}">
+  <button type="submit">Удалить</button>
+</form>
+
+<p><a href="{{ path('app_inventory_show', {id: inventory.id}) }}">← Назад</a></p>
+{% endblock %}

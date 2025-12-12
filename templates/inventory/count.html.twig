@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+{% block title %}Ввод факта — инвентаризация{% endblock %}
+
+{% block body %}
+<h1>Ввод факта — Инвентаризация #{{ inventory.id }}</h1>
+
+<p><b>Склад:</b> {{ inventory.warehouse.name }}</p>
+<p><b>Статус:</b> {{ inventory.status }}</p>
+
+<form method="post">
+  <table>
+    <thead>
+      <tr>
+        <th>Локация</th>
+        <th>Товар</th>
+        <th>Ожидается</th>
+        <th>Факт</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for line in inventory.lines %}
+      <tr>
+        <td>{{ line.location.fullCode }}</td>
+        <td>{{ line.product.sku }} — {{ line.product.name }}</td>
+        <td>{{ line.expectedQty }}</td>
+        <td style="width:140px;">
+          <input
+            type="number"
+            min="0"
+            name="counted[{{ line.id }}]"
+            value="{{ line.countedQty is null ? '' : line.countedQty }}"
+            style="width:120px;"
+          >
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <button type="submit">Сохранить факт</button>
+</form>
+
+<p><a href="{{ path('app_inventory_show', {id: inventory.id}) }}">← Назад</a></p>
+{% endblock %}

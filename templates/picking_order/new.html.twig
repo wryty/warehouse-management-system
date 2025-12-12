@@ -1,0 +1,59 @@
+{% extends 'base.html.twig' %}
+{% block title %}New Picking Order{% endblock %}
+
+{% block body %}
+<h1>New Picking Order</h1>
+
+{{ form_start(form) }}
+
+{{ form_row(form.status) }}
+
+<h3>Items</h3>
+
+<div id="items"
+     data-prototype="{{ form_widget(form.items.vars.prototype)|e('html_attr') }}">
+  {% for itemForm in form.items %}
+    <div class="item-row">
+      {{ form_row(itemForm.product) }}
+      {{ form_row(itemForm.quantity) }}
+      <button type="button" class="remove-item">Remove</button>
+      <hr>
+    </div>
+  {% endfor %}
+</div>
+
+<button type="button" id="add-item">+ Add item</button>
+<br><br>
+
+<button type="submit">Save</button>
+
+{{ form_end(form) }}
+
+<a href="{{ path('app_picking_order_index') }}">back</a>
+
+<script>
+  const container = document.getElementById('items');
+  const addBtn = document.getElementById('add-item');
+  let index = container.querySelectorAll('.item-row').length;
+
+  function addRemoveHandler(row) {
+    const btn = row.querySelector('.remove-item');
+    if (btn) btn.addEventListener('click', () => row.remove());
+  }
+
+  document.querySelectorAll('.item-row').forEach(addRemoveHandler);
+
+  addBtn.addEventListener('click', () => {
+    const prototype = container.dataset.prototype;
+    const html = prototype.replace(/__name__/g, index);
+    index++;
+
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    row.innerHTML = html + '<button type="button" class="remove-item">Remove</button><hr>';
+
+    container.appendChild(row);
+    addRemoveHandler(row);
+  });
+</script>
+{% endblock %}

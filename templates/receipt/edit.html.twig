@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+{% block title %}Редактирование приёмки{% endblock %}
+
+{% block body %}
+<h1>Редактирование приёмки #{{ receipt.id }}</h1>
+
+{{ form_start(form) }}
+  {{ form_widget(form) }}
+  <button type="submit">Сохранить</button>
+{{ form_end(form) }}
+
+<form method="post" action="{{ path('app_receipt_delete', {id: receipt.id}) }}" onsubmit="return confirm('Удалить приёмку?');">
+  <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ receipt.id) }}">
+  <button type="submit">Удалить</button>
+</form>
+
+<p><a href="{{ path('app_receipt_show', {id: receipt.id}) }}">← Назад</a></p>
+{% endblock %}
