@@ -25,8 +25,15 @@
             </tr>
             <tr>
                 <th>Attributes</th>
-                <td>{{ product.attributes ? product.attributes|json_encode : '' }}</td>
-            </tr>
+                <td>
+                    {% if product.attributes %}
+                        <ul>
+                            {% for key, value in product.attributes %}
+                                <li><strong>{{ key }}:</strong> {{ value }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </td>
             <tr>
                 <th>CreatedAt</th>
                 <td>{{ product.createdAt ? product.createdAt|date('Y-m-d H:i:s') : '' }}</td>

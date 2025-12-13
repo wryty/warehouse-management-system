@@ -45,7 +45,7 @@ final class StockController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'app_stock_show', methods: ['GET'])]
+    #[Route('/{id<\d+>}', name: 'app_stock_show', methods: ['GET'])]
     public function show(Stock $stock): Response
     {
         return $this->render('stock/show.html.twig', [
@@ -53,7 +53,7 @@ final class StockController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}/edit', name: 'app_stock_edit', methods: ['GET', 'POST'])]
+    #[Route('/{id<\d+>}/edit', name: 'app_stock_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Stock $stock, EntityManagerInterface $entityManager): Response
     {
         $form = $this->createForm(StockType::class, $stock);
@@ -71,7 +71,7 @@ final class StockController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'app_stock_delete', methods: ['POST'])]
+    #[Route('/{id<\d+>}', name: 'app_stock_delete', methods: ['POST'])]
     public function delete(Request $request, Stock $stock, EntityManagerInterface $entityManager): Response
     {
         if ($this->isCsrfTokenValid('delete' . $stock->getId(), $request->getPayload()->getString('_token'))) {
@@ -83,7 +83,7 @@ final class StockController extends AbstractController
     }
 
 
-    #[Route('/{id}/reserve', name: 'app_stock_reserve', methods: ['POST'])]
+    #[Route('/{id<\d+>}/reserve', name: 'app_stock_reserve', methods: ['POST'])]
     public function reserve(int $id, Request $request, StockReservationService $svc): JsonResponse
     {
         $qty = (int) $request->query->get('qty', 1);
@@ -92,7 +92,7 @@ final class StockController extends AbstractController
         return $this->json(['ok' => true, 'stockId' => $id, 'reserved' => $qty]);
     }
 
-    #[Route('/{id}/unreserve', name: 'app_stock_unreserve', methods: ['POST'])]
+    #[Route('/{id<\d+>}/unreserve', name: 'app_stock_unreserve', methods: ['POST'])]
     public function unreserve(int $id, Request $request, StockReservationService $svc): JsonResponse
     {
         $qty = (int) $request->query->get('qty', 1);

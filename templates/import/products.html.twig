@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+{% block title %}Импорт товаров{% endblock %}
+{% block body %}
+<h1>Импорт товаров из CSV</h1>
+
+<p>Формат CSV: <code>sku,name,attributes_json</code></p>
+<p>Пример: <code>SKU-0001,Товар 1,{"{"}"color":"red"{""}"}</code></p>
+
+<form method="post" enctype="multipart/form-data">
+  <input type="file" name="file" required>
+  <button type="submit">Загрузить и импортировать</button>
+</form>
+{% endblock %}

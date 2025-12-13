@@ -18,6 +18,19 @@ class AppFixtures extends Fixture
     {
         $faker = Factory::create('ru_RU');
 
+        // Явно задаём русские значения (чтобы не ловить латиницу и странные символы)
+        $colors = ['желтый', 'синий', 'черный', 'серый', 'белый', 'зеленый', 'красный', 'фиолетовый', 'оливковый', 'серебро'];
+        $brands = [
+            'ООО Компания АсбоцементПив',
+            'ОАО ТрансНефть',
+            'ЗАО МетизЭлектроРыбПром',
+            'ПАО ОрионМор',
+            'ЗАО АлмазIT',
+            'ОАО Урал',
+            'ООО Юпитер',
+            'АО ГлавСтройДизайнСбыт',
+        ];
+
         /**
          * ======================
          * 1. Склады
@@ -44,9 +57,11 @@ class AppFixtures extends Fixture
             $product = new Product();
             $product->setSku('SKU-' . str_pad((string)$i, 4, '0', STR_PAD_LEFT));
             $product->setName($faker->words(3, true));
+
+            // ВАЖНО: attributes — именно массив, не строка
             $product->setAttributes([
-                'бренд' => $faker->company(),
-                'цвет' => $faker->safeColorName(),
+                'бренд' => $faker->randomElement($brands),
+                'цвет'  => $faker->randomElement($colors),
             ]);
 
             $manager->persist($product);
@@ -69,16 +84,12 @@ class AppFixtures extends Fixture
                         $location->setRowCode((string)$row);
                         $location->setRack((string)$rack);
 
-                        // Ячейка есть не всегда
                         if ($faker->boolean(50)) {
                             $location->setCell((string)$faker->numberBetween(1, 20));
                         }
 
                         $manager->persist($location);
 
-                        /**
-                         * 0–2 остатков на локацию
-                         */
                         $stocksCount = $faker->numberBetween(0, 2);
                         for ($s = 0; $s < $stocksCount; $s++) {
                             $stock = new Stock();

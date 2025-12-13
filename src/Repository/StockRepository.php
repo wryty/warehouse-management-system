@@ -134,4 +134,47 @@ class StockRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    public function getAvailabilityByWarehouse(int $warehouseId): array
+    {
+        return $this->createQueryBuilder('s')
+            ->select('
+                p.id AS product_id,
+                p.sku AS sku,
+                p.name AS name,
+                SUM(s.quantity) AS total_qty,
+                SUM(s.reservedQuantity) AS reserved_qty
+            ')
+            ->join('s.product', 'p')
+            ->join('s.location', 'l')
+            ->join('l.warehouse', 'w')
+            ->where('w.id = :wid')
+            ->groupBy('p.id, p.sku, p.name')
+            ->setParameter('wid', $warehouseId)
+            ->orderBy('p.sku', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
+    }
+
+    public function findNearestAvailableStock(
+        int $warehouseId,
+        int $productId
+    ): ?Stock {
+        return $this->createQueryBuilder('s')
+            ->join('s.location', 'l')
+            ->join('l.warehouse', 'w')
+            ->andWhere('w.id = :wid')
+            ->andWhere('s.product = :pid')
+            ->andWhere('(s.quantity - s.reservedQuantity) > 0')
+            ->setParameter('wid', $warehouseId)
+            ->setParameter('pid', $productId)
+            ->orderBy('l.zone', 'ASC')
+            ->addOrderBy('l.rowCode', 'ASC')
+            ->addOrderBy('l.rack', 'ASC')
+            ->addOrderBy('l.cell', 'ASC')
+            ->addOrderBy('s.createdAt', 'ASC') // FIFO
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
 }

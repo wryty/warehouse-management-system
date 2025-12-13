@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+{% block title %}Ближайший остаток{% endblock %}
+
+{% block body %}
+<h1>Поиск ближайшего остатка</h1>
+
+<form method="get">
+    <label>Склад:</label>
+    <select name="warehouse">
+        <option value="">— склад —</option>
+        {% for w in warehouses %}
+            <option value="{{ w.id }}" {{ w.id == selectedWarehouse ? 'selected' }}>
+                {{ w.name }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <label>Товар:</label>
+    <select name="product">
+        <option value="">— товар —</option>
+        {% for p in products %}
+            <option value="{{ p.id }}" {{ p.id == selectedProduct ? 'selected' }}>
+                {{ p.sku }} — {{ p.name }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <button type="submit">Найти</button>
+</form>
+
+{% if stock %}
+<hr>
+<h3>Результат</h3>
+<ul>
+    <li><strong>Склад:</strong> {{ stock.location.warehouse.name }}</li>
+    <li><strong>Локация:</strong> {{ stock.location.fullCode }}</li>
+    <li><strong>SKU:</strong> {{ stock.product.sku }}</li>
+    <li><strong>Доступно:</strong>
+        {{ stock.quantity - stock.reservedQuantity }}
+    </li>
+    <li><strong>Партия:</strong> {{ stock.lotNumber }}</li>
+</ul>
+{% elseif selectedWarehouse and selectedProduct %}
+<p><em>Доступных остатков не найдено</em></p>
+{% endif %}
+{% endblock %}

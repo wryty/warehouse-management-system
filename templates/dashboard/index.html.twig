@@ -1,0 +1,162 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Пульт WMS{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1">Пульт управления складом</h1>
+            <div class="text-muted">Проверка сценариев: приёмка → размещение → сборка → отгрузка → инвентаризация</div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-secondary btn-sm" href="{{ path('app_report_availability') }}">
+                Отчёт: доступность
+            </a>
+            <a class="btn btn-outline-secondary btn-sm" href="{{ path('app_stock_nearest') }}">
+                Ближайший остаток
+            </a>
+            <a class="btn btn-outline-secondary btn-sm" href="{{ path('app_cache_sku') }}">
+                Кэш по SKU
+            </a>
+        </div>
+    </div>
+
+    {# Быстрые сценарии #}
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start gap-3">
+                        <div>
+                            <div class="h5 mb-1">Сценарий: Приёмка</div>
+                            <div class="text-muted small">Создать приёмку → добавить строки → применить (apply)</div>
+                        </div>
+                        <span class="badge text-bg-primary">основной</span>
+                    </div>
+
+                    <div class="mt-3 d-flex flex-wrap gap-2">
+                        <a class="btn btn-sm btn-primary" href="{{ path('app_receipt_index') }}">Открыть приёмки</a>
+                        <a class="btn btn-sm btn-outline-primary" href="{{ path('app_receipt_new') }}">Создать приёмку</a>
+                    </div>
+
+                    <div class="mt-3 small text-muted">
+                        После “Применить” должны появиться/обновиться остатки и движения товара.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start gap-3">
+                        <div>
+                            <div class="h5 mb-1">Сценарий: Сборка и отгрузка</div>
+                            <div class="text-muted small">Создать заказ → резерв → маршрут → завершить/отменить</div>
+                        </div>
+                        <span class="badge text-bg-success">проверка FIFO/LIFO</span>
+                    </div>
+
+                    <div class="mt-3 d-flex flex-wrap gap-2">
+                        <a class="btn btn-sm btn-success" href="{{ path('app_picking_order_index') }}">Открыть заказы</a>
+                        <a class="btn btn-sm btn-outline-success" href="{{ path('app_picking_order_new') }}">Создать заказ</a>
+                    </div>
+
+                    <div class="mt-3 small text-muted">
+                        Внутри заказа: Reserve / Route / Complete / Cancel.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Разделы системы (CRUD) #}
+    {% set sections = [
+        {title:'Товары', desc:'Артикул, название, характеристики. Импорт/экспорт.', index:'app_product_index', new:'app_product_new', badge: stats.products},
+        {title:'Склады', desc:'Справочник складов.', index:'app_warehouse_index', new:'app_warehouse_new', badge: stats.warehouses},
+        {title:'Локации', desc:'Зона / ряд / полка / ячейка.', index:'app_location_index', new:'app_location_new', badge: stats.locations},
+        {title:'Остатки', desc:'Партии, количество, срок годности. Резервы/отгрузка.', index:'app_stock_index', new:'app_stock_new', badge: stats.stocks},
+        {title:'Заказы на сбор', desc:'Список товаров, статусы, маршрут.', index:'app_picking_order_index', new:'app_picking_order_new', badge: stats.picking_orders},
+        {title:'Приёмки', desc:'Поставщик, товары, статусы, apply.', index:'app_receipt_index', new:'app_receipt_new', badge: stats.receipts},
+        {title:'Инвентаризации', desc:'Генерация строк, ввод факта, проведение.', index:'app_inventory_index', new:'app_inventory_new', badge: stats.inventories},
+    ] %}
+
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <div class="h5 mb-0">Разделы (CRUD)</div>
+        <div class="text-muted small">Быстрый доступ ко всем сущностям</div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        {% for s in sections %}
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start gap-3">
+                            <div>
+                                <div class="h6 mb-1">{{ s.title }}</div>
+                                <div class="text-muted small">{{ s.desc }}</div>
+                            </div>
+                            <span class="badge text-bg-secondary">{{ s.badge }}</span>
+                        </div>
+
+                        <div class="mt-3 d-flex gap-2 flex-wrap">
+                            <a class="btn btn-sm btn-outline-dark" href="{{ path(s.index) }}">Открыть</a>
+                            <a class="btn btn-sm btn-dark" href="{{ path(s.new) }}">Создать</a>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {# Импорт/экспорт #}
+    <div class="row g-3">
+        <div class="col-12 col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="h5 mb-2">Импорт / Экспорт</div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-sm btn-outline-primary" href="{{ path('app_import_products') }}">Импорт товаров</a>
+                        <a class="btn btn-sm btn-outline-primary" href="{{ path('app_export_products') }}">Экспорт товаров (CSV)</a>
+                        <a class="btn btn-sm btn-outline-primary" href="{{ path('app_import_stocks') }}">Импорт остатков</a>
+                        <a class="btn btn-sm btn-outline-primary" href="{{ path('app_export_stocks') }}">Экспорт остатков (CSV)</a>
+                    </div>
+
+                    <hr>
+
+                    <div class="small text-muted">
+                        Проверка импорта: импорт → открыть список → проверить отображение атрибутов и остатки → сделать reserve/ship.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="h5 mb-2">Асинхронка / сервисные команды</div>
+
+                    <div class="small">
+                        <div class="mb-2"><strong>Воркер очереди:</strong></div>
+                        <pre class="mb-3"><code>php bin/console messenger:consume async -v</code></pre>
+
+                        <div class="mb-2"><strong>Ночная сверка:</strong></div>
+                        <pre class="mb-0"><code>php bin/console app:night-reconcile</code></pre>
+                    </div>
+
+                    <hr>
+
+                    <div class="small text-muted">
+                        Если кэш “не обновился” — смотри воркер, логи и пересчёт по SKU.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

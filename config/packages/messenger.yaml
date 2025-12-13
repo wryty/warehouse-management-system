@@ -9,3 +9,4 @@ framework:
     routing:
       'App\Message\ImportStockFromCsvMessage': async
       'App\Message\NightReconcileMessage': async
+      'App\Message\ImportProductsFromCsvMessage': async

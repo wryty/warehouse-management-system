@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Доступные остатки{% endblock %}
+
+{% block body %}
+<h1>Отчёт: доступные остатки</h1>
+
+<form method="get">
+    <label>Склад:</label>
+    <select name="warehouse" onchange="this.form.submit()">
+        <option value="">— выберите склад —</option>
+        {% for w in warehouses %}
+            <option value="{{ w.id }}"
+                {{ w.id == selectedWarehouse ? 'selected' }}>
+                {{ w.name }}
+            </option>
+        {% endfor %}
+    </select>
+</form>
+
+{% if rows %}
+<table border="1" cellpadding="5" cellspacing="0">
+    <thead>
+        <tr>
+            <th>SKU</th>
+            <th>Товар</th>
+            <th>Всего</th>
+            <th>Зарезервировано</th>
+            <th>Доступно</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for r in rows %}
+        <tr>
+            <td>{{ r.sku }}</td>
+            <td>{{ r.name }}</td>
+            <td>{{ r.total_qty }}</td>
+            <td>{{ r.reserved_qty }}</td>
+            <td><strong>{{ r.available_qty }}</strong></td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>Выберите склад.</p>
+{% endif %}
+{% endblock %}
